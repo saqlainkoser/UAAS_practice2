@@ -1,9 +1,10 @@
 //department
 const mongoose = require("mongoose")
-const deptModel =mongoose.Schema({
+const deptSchema =mongoose.Schema({
     name : {
         type : String,
-        required : true
+        required : true,
+        unique : true
     },
     type:{
         type : String,
@@ -16,4 +17,4 @@ const deptModel =mongoose.Schema({
     }
 })
 
-module.exports = deptModel
+module.exports = mongoose.model("department",deptSchema)

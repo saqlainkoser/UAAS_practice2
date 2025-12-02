@@ -6,10 +6,19 @@ const userDept = require("./models/department")
 const bcrypt = require("bcryptjs")
 const {isAuthenticated,checkRole} = require("./middlewares/auth")
 const session = require("express-session")
+const deptModel = require("./models/department")
+const adminRoutes = require("./routes/admin")
 
+
+
+
+
+// for flash message 
+const flash = require("connect-flash")
 
 app.set("view engine","ejs")
 app.use(express.urlencoded({extented:true}))
+
 
 app.use(session({
     name: "sid",
@@ -17,13 +26,26 @@ app.use(session({
     resave : false,
     saveUninitialized : false,
     cookie :{
-        maxAge : 1000 * 60 * 5
+        maxAge : 1000 * 60 * 10
     }
 }))
 
+app.use(flash())
+
+app.use((req,res,next)=>{
+    res.locals.success = req.flash("success")
+    res.locals.error = req.flash("error")
+    next()
+})
+
+app.use("/admin",adminRoutes)
+
+
 
 mongoose.connect("mongodb://localhost:27017/UAAN_Practice2")
-        .then(()=>console.log("MongoDb Connected"))
+        .then(()=>{
+            console.log("MongoDb Connected")
+        })
         .catch((err)=>console.log(err))
 
 
@@ -38,14 +60,10 @@ app.post("/login",async (req,res)=>{
         return res.status(400).json({message:"Email and Password Required"})
     }
     const user = await userModel.findOne({email:email})
-    console.log(user);
     
     if(!user){
         return res.status(400).json({message:"Invalid Email Or Password"})
     }
-
-    console.log(user.password);
-    console.log(password);
     
     const validUser = await bcrypt.compare(password,user.password)
 
@@ -53,36 +71,37 @@ app.post("/login",async (req,res)=>{
         return res.status(400).json({message:"Incorret Password"})
     }
 
-    req.session.user = user
-
-    res.redirect("/dashboard")
+    req.session.user = user    
+    res.redirect("/admin/dashboard")
 })
 
 //dashboard route
-app.get("/dashboard",isAuthenticated,checkRole("admin"),async (req,res)=>{
-    const totalUser = await userModel.countDocuments({role:{$ne:"admin"}})
-    console.log(totalUser);
-    res.render("dashboard")
-})
+
 
 app.get("/create-department",isAuthenticated,checkRole("admin"),async (req,res)=>{
     res.render("create-department")
 })
 
 app.post("/create-department",isAuthenticated,checkRole("admin"),async(req,res)=>{
-    const {name,type,dept} = req.body
+    const {name,type,address} = req.body
+    console.log(name);
+    console.log(type);
+    console.log(address);
     if(!name && !type && !dept){
         res.status("404").json({message:"not recieved data from form"})
     }
 
-    const createdDept = await userDept.create({
+    const createdDept = await deptModel.create({
         name : name,
         type: type,
-        dept:dept
+        address:address
     })
-    await save()
-    res.redirect("/dashboard")
+    await createdDept.save()
+    req.flash("success",`Department Created - ${createdDept.name}`)
+    res.redirect("/admin/dashboard")
 })
+
+
 
 
 
