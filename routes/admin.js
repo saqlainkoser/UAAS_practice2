@@ -12,30 +12,46 @@ router.get("/dashboard",async (req,res)=>{
     res.render("dashboard");
 })
 
-router.get("/departments",async (req,res)=>{
+router.get("/departments", async (req, res) => {
+    const search = req.query.search || "";
+    const type = req.query.type || "all";
+
+    const matchStage = {};
+
+    // Search by name
+    if (search.trim() !== "") {
+        matchStage.name = { $regex: search, $options: "i" }; // case-insensitive
+    }
+
+    // Filter by type
+    if (type !== "all") {
+        matchStage.type = type;
+    }
 
     const data = await deptModel.aggregate([
-  {
-    $lookup: {
-      from: "uaasusers",          // user collection name in lowercase + plural
-      localField: "_id",
-      foreignField: "department",
-      as: "users"
-    }
-  },
-  {
-    $project: {
-      name: 1,
-      type: 1,
-      address: 1,
-      userCount: { $size: "$users" }
-    }
-  }
-]);
-    console.log(data);
-    
-    res.render("departments",{data})
-})
+        { $match: matchStage },
+
+        {
+            $lookup: {
+                from: "uaasusers",
+                localField: "_id",
+                foreignField: "department",
+                as: "users"
+            }
+        },
+        {
+            $project: {
+                name: 1,
+                type: 1,
+                address: 1,
+                userCount: { $size: "$users" }
+            }
+        }
+    ]);
+
+    res.render("departments", { data, search, type });
+});
+
 
 
 

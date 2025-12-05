@@ -6,85 +6,42 @@
     <title>All Departments</title>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f8f8f8;
-            padding: 30px;
-        }
-
-        h1 {
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        .top-controls {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        input, select {
-            padding: 10px;
-            width: 250px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        th, td {
-            padding: 15px;
-            text-align: left;
-        }
-
-        th {
-            background: #e0e0e0;
-            color: #333;
-            font-weight: bold;
-        }
-
-        tr:nth-child(even) {
-            background: #f5f5f5;
-        }
-
-        .edit-btn {
-            background: #0d776d;
-            padding: 6px 12px;
-            border-radius: 5px;
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .delete-btn {
-            color: red;
-            text-decoration: none;
-            font-size: 14px;
-            margin-left: 10px;
-        }
+        body { font-family: Arial, sans-serif; background: #f8f8f8; padding: 30px; }
+        h1 { margin-bottom: 20px; color: #333; }
+        .top-controls { display: flex; justify-content: space-between; margin-bottom: 20px; gap: 20px; }
+        input, select { padding: 10px; width: 260px; border-radius: 6px; border: 1px solid #ccc; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; }
+        th { background: #e0e0e0; color: #333; font-weight: bold; }
+        tr:nth-child(even) { background: #f5f5f5; }
+        .edit-btn { background: #0d776d; padding: 6px 12px; border-radius: 5px; color: white; text-decoration: none; font-size: 14px; }
+        .delete-btn { color: red; text-decoration: none; font-size: 14px; margin-left: 10px; }
     </style>
-
 </head>
 <body>
 
     <h1>All Departments</h1>
 
-    <!-- Search & Filter -->
-    <div class="top-controls">
-        <input type="text" placeholder="Search by department name">
-        <select>
-            <option value="all">All</option>
-            <option value="UG">UG</option>
-            <option value="PG">PG</option>
-            <option value="Research">Research</option>
+    <!-- Search & Filter (SERVER-SIDE FORM) -->
+    <form method="GET" action="/admin/departments" class="top-controls">
+        <input 
+            type="text" 
+            name="search" 
+            placeholder="Search by department name"
+            value="<%= search %>"
+        >
+
+        <select name="type">
+            <option value="all" <%= type==="all" ? "selected" : "" %>>All</option>
+            <option value="UG" <%= type==="UG" ? "selected" : "" %>>UG</option>
+            <option value="PG" <%= type==="PG" ? "selected" : "" %>>PG</option>
+            <option value="Research" <%= type==="Research" ? "selected" : "" %>>Research</option>
         </select>
-    </div>
+
+        <button type="submit" style="padding:10px 20px; border:0; background:#0d776d; color:white; border-radius:6px;">
+            Apply
+        </button>
+    </form>
 
     <!-- Department Table -->
     <table>
