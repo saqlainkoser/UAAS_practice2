@@ -104,7 +104,6 @@ app.post("/create-department",isAuthenticated,checkRole("admin"),async(req,res)=
 
 
 
-
 app.listen(3310,()=>{
     console.log("Server is running on http://localhost:3310/login");
 })

@@ -54,6 +54,23 @@ router.get("/departments", async (req, res) => {
 
 
 
+// ⭐ POST UPDATE DEPARTMENT
+router.post("/edit-department/:id", isAuthenticated, checkRole("admin"), async (req, res) => {
+    const { id } = req.params;
+    const { name, type, address } = req.body;
+    await deptModel.findByIdAndUpdate(id, { name, type, address });
+    req.flash("success", "Department updated successfully");
+    res.redirect("/admin/departments");
+});
+
+
+// ⭐ DELETE ROUTE
+router.get("/delete-department/:id", isAuthenticated, checkRole("admin"), async (req, res) => {
+    const { id } = req.params;
+    await deptModel.findByIdAndDelete(id);
+    req.flash("success", "Department deleted successfully");
+    res.redirect("/admin/departments");
+});
 
 
 module.exports = router

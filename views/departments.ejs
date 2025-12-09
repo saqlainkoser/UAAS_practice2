@@ -61,8 +61,8 @@
                     <td><%= item.type %></td>
                     <td><%= item.userCount %></td>
                     <td>
-                        <a href="/edit-department/<%= item._id %>" class="edit-btn">Edit</a>
-                        <a href="/delete-department/<%= item._id %>" class="delete-btn">Delete</a>
+                        <a href="/admin/edit-department/<%= item._id %>" class="edit-btn">Edit</a>
+                        <a href="" onclick="deletePop('<%= item._id %>')"  class="delete-btn">Delete</a>
                     </td>
                 </tr>
             <% }) %>
@@ -70,4 +70,15 @@
     </table>
 
 </body>
+<script>
+   function deletePop(id){
+    const flag = window.confirm("jdasjkdjaskdjas");
+        if(flag){
+            window.location.href =`/admin/delete-department/${id}`
+        }
+        else{
+            return 
+        }
+   }
+</script>
 </html>
